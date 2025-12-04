@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание занятий - Лабораторная работа №6</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-schedule {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-date {
+            background: #4caf50;
+            color: white;
+            position: relative;
+        }
+
+        .btn-week {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-date:hover .week-tooltip {
+            display: block;
+        }
+
+        .week-tooltip {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            white-space: nowrap;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .week-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: #333;
+        }
+
+        .search-bar {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #2196f3;
+        }
+
+        .search-btn {
+            padding: 10px 20px;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .search-btn:hover {
+            background: #1976d2;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            background: #e3f2fd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #2196f3;
+        }
+
+        .filter-select.changed {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+
+        .sort-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .sort-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .sort-select {
+            padding: 8px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .sort-select:focus {
+            outline: none;
+            border-color: #2196f3;
+        }
+
+        .schedule-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lesson-item {
+            background: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .lesson-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .lesson-item.from-cookie {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .lesson-item.from-cookie:hover {
+            box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3);
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            gap: 20px;
+        }
+
+        .lesson-day {
+            min-width: 150px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .lesson-time {
+            min-width: 180px;
+            color: #666;
+        }
+
+        .lesson-info {
+            flex: 1;
+            color: #333;
+        }
+
+        .lesson-classroom {
+            min-width: 80px;
+            background: #4caf50;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .lesson-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: #fafafa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .lesson-details.active {
+            max-height: 500px;
+        }
+
+        .lesson-details-content {
+            padding: 20px;
+        }
+
+        .detail-row {
+            margin-bottom: 10px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+            margin-right: 10px;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        .no-lessons {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #2196f3;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="header-btn btn-schedule">
+                <span>📅</span>
+                <span>Расписание</span>
+            </button>
+            <button class="header-btn btn-date" id="dateBtn">
+                <span id="currentDate">02.03.2016</span>
+                <div class="week-tooltip" id="weekTooltip">Неделя 1</div>
+            </button>
+            <button class="header-btn btn-week" id="weekBtn">Нижняя неделя</button>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" 
+                   id="searchInput" 
+                   class="search-input" 
+                   placeholder="Поиск предмета (можно вводить несколько слов)"
+                   autocomplete="off">
+            <button class="search-btn" id="searchBtn">🔍</button>
+        </div>
+
+        <div class="filters">
+            <select id="courseFilter" class="filter-select">
+                <option value="">Все курсы</option>
+                <option value="1">1 курс</option>
+                <option value="2">2 курс</option>
+                <option value="3">3 курс</option>
+                <option value="4">4 курс</option>
+            </select>
+            <select id="groupFilter" class="filter-select">
+                <option value="">Все группы</option>
+                <option value="ИВТ-3">ИВТ-3</option>
+                <option value="ИВТ-1">ИВТ-1</option>
+                <option value="ИВТ-2">ИВТ-2</option>
+            </select>
+            <select id="dayFilter" class="filter-select">
+                <option value="">Все дни</option>
+                <option value="Понедельник">Понедельник</option>
+                <option value="Вторник">Вторник</option>
+                <option value="Среда">Среда</option>
+                <option value="Четверг">Четверг</option>
+                <option value="Пятница">Пятница</option>
+                <option value="Суббота">Суббота</option>
+            </select>
+        </div>
+
+        <div class="sort-container">
+            <span class="sort-label">Сортировка:</span>
+            <select id="sortSelect" class="sort-select">
+                <option value="lessonNumber">По номеру пары</option>
+                <option value="subject">По названию предмета</option>
+                <option value="time">По времени</option>
+                <option value="classroom">По аудитории</option>
+                <option value="instructor">По преподавателю</option>
+                <option value="day">По дню недели</option>
+            </select>
+        </div>
+
+        <div class="schedule-list" id="scheduleList">
+            <div class="loading">Загрузка расписания...</div>
+        </div>
+    </div>
+
+    <script>
+        let allSchedule = [];
+        let filteredSchedule = [];
+        let currentWeek = 'верхняя';
+        let currentWeekNumber = 1;
+        let isFromCookie = false; // Флаг для определения, загружены ли данные из cookies
+
+        // Дни недели на русском
+        const daysOfWeek = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+        const daysOfWeekShort = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
+        // Функция для работы с cookies
+        function setCookie(name, value, days = 365) {
+            const expires = new Date();
+            expires.setTime(expires.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/`;
+        }
+
+        function getCookie(name) {
+            const nameEQ = name + "=";
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+            }
+            return null;
+        }
+
+        // Функция для определения текущей даты и дня недели
+        function getCurrentDateInfo() {
+            const now = new Date();
+            const day = now.getDay();
+            const dayName = daysOfWeek[day];
+            const dateStr = now.toLocaleDateString('ru-RU', { 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric' 
+            });
+            
+            // Определение номера недели (упрощенный вариант)
+            const startOfYear = new Date(now.getFullYear(), 0, 1);
+            const days = Math.floor((now - startOfYear) / (24 * 60 * 60 * 1000));
+            const weekNumber = Math.ceil((days + startOfYear.getDay() + 1) / 7);
+            
+            // Определение верхняя/нижняя неделя (четная/нечетная)
+            const isUpperWeek = weekNumber % 2 === 1;
+            
+            return {
+                date: dateStr,
+                dayName: dayName,
+                weekNumber: weekNumber,
+                isUpperWeek: isUpperWeek
+            };
+        }
+
+        // Загрузка расписания
+        async function loadSchedule() {
+            try {
+                const response = await fetch('schedule.json');
+                const data = await response.json();
+                allSchedule = data.schedule;
+                
+                // Определяем текущий день и неделю
+                const dateInfo = getCurrentDateInfo();
+                currentWeek = dateInfo.isUpperWeek ? 'верхняя' : 'нижняя';
+                currentWeekNumber = dateInfo.weekNumber;
+                
+                // Обновляем интерфейс
+                updateDateDisplay(dateInfo);
+                updateWeekButton();
+                
+                // Загружаем сохраненные фильтры из cookies
+                loadFiltersFromCookies();
+                
+                // Пытаемся загрузить результаты из cookies
+                const loadedFromCookie = loadResultsFromCookies();
+                
+                // Если не загрузили из cookies, применяем фильтры
+                if (!loadedFromCookie) {
+                    applyFilters();
+                } else {
+                    // Если загрузили из cookies, сбрасываем флаг после отображения
+                    setTimeout(() => {
+                        isFromCookie = false;
+                    }, 3000); // Сбрасываем через 3 секунды, чтобы пользователь увидел подсветку
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки расписания:', error);
+                document.getElementById('scheduleList').innerHTML = 
+                    '<div class="no-lessons">Ошибка загрузки расписания</div>';
+            }
+        }
+
+        // Обновление отображения даты
+        function updateDateDisplay(dateInfo) {
+            document.getElementById('currentDate').textContent = dateInfo.date;
+            document.getElementById('weekTooltip').textContent = `Неделя ${dateInfo.weekNumber}`;
+        }
+
+        // Обновление кнопки недели
+        function updateWeekButton() {
+            const weekBtn = document.getElementById('weekBtn');
+            weekBtn.textContent = currentWeek === 'верхняя' ? 'Верхняя неделя' : 'Нижняя неделя';
+        }
+
+        // Переключение недели
+        document.getElementById('weekBtn').addEventListener('click', () => {
+            currentWeek = currentWeek === 'верхняя' ? 'нижняя' : 'верхняя';
+            updateWeekButton();
+            saveFiltersToCookies();
+            applyFilters();
+        });
+
+        // Загрузка фильтров из cookies
+        function loadFiltersFromCookies() {
+            const savedSearch = getCookie('schedule_search');
+            const savedCourse = getCookie('schedule_course');
+            const savedGroup = getCookie('schedule_group');
+            const savedDay = getCookie('schedule_day');
+            const savedWeek = getCookie('schedule_week');
+            const savedSort = getCookie('schedule_sort');
+
+            if (savedSearch) {
+                document.getElementById('searchInput').value = savedSearch;
+            }
+            if (savedCourse) {
+                document.getElementById('courseFilter').value = savedCourse;
+            }
+            if (savedGroup) {
+                document.getElementById('groupFilter').value = savedGroup;
+            }
+            if (savedDay) {
+                document.getElementById('dayFilter').value = savedDay;
+            }
+            if (savedWeek) {
+                currentWeek = savedWeek;
+            }
+            if (savedSort) {
+                document.getElementById('sortSelect').value = savedSort;
+            }
+
+            // Подсветка измененных полей
+            highlightChangedFields();
+        }
+
+        // Сохранение фильтров в cookies
+        function saveFiltersToCookies() {
+            setCookie('schedule_search', document.getElementById('searchInput').value);
+            setCookie('schedule_course', document.getElementById('courseFilter').value);
+            setCookie('schedule_group', document.getElementById('groupFilter').value);
+            setCookie('schedule_day', document.getElementById('dayFilter').value);
+            setCookie('schedule_week', currentWeek);
+            setCookie('schedule_sort', document.getElementById('sortSelect').value);
+        }
+
+        // Сохранение результатов поиска в cookies
+        function saveResultsToCookies() {
+            if (filteredSchedule.length > 0) {
+                const resultsData = {
+                    results: filteredSchedule,
+                    timestamp: new Date().toISOString()
+                };
+                setCookie('schedule_results', JSON.stringify(resultsData), 7); // Храним 7 дней
+            }
+        }
+
+        // Загрузка результатов из cookies
+        function loadResultsFromCookies() {
+            const savedResults = getCookie('schedule_results');
+            if (savedResults) {
+                try {
+                    const resultsData = JSON.parse(savedResults);
+                    if (resultsData.results && resultsData.results.length > 0) {
+                        // Проверяем, не устарели ли данные (старше 7 дней)
+                        const savedDate = new Date(resultsData.timestamp);
+                        const now = new Date();
+                        const daysDiff = (now - savedDate) / (1000 * 60 * 60 * 24);
+                        
+                        if (daysDiff < 7) {
+                            filteredSchedule = resultsData.results;
+                            isFromCookie = true;
+                            displaySchedule();
+                            return true;
+                        }
+                    }
+                } catch (e) {
+                    console.error('Ошибка при загрузке результатов из cookies:', e);
+                }
+            }
+            return false;
+        }
+
+        // Подсветка измененных полей
+        function highlightChangedFields() {
+            const filters = ['searchInput', 'courseFilter', 'groupFilter', 'dayFilter'];
+            filters.forEach(filterId => {
+                const element = document.getElementById(filterId);
+                const savedValue = getCookie(`schedule_${filterId.replace('Filter', '').replace('Input', '')}`);
+                const currentValue = element.value;
+
+                if (savedValue && savedValue !== currentValue) {
+                    element.classList.add('changed');
+                    setTimeout(() => {
+                        element.classList.remove('changed');
+                    }, 2000);
+                }
+            });
+        }
+
+        // Поиск по нескольким словам
+        function matchesMultiWordSearch(text, searchWords) {
+            if (searchWords.length === 0) return true;
+            // Все слова должны присутствовать в тексте
+            return searchWords.every(word => text.toLowerCase().includes(word.toLowerCase()));
+        }
+
+        // Применение фильтров
+        function applyFilters() {
+            const dateInfo = getCurrentDateInfo();
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            const courseFilter = document.getElementById('courseFilter').value;
+            const groupFilter = document.getElementById('groupFilter').value;
+            const dayFilter = document.getElementById('dayFilter').value;
+
+            // Разбиваем поисковый запрос на слова
+            const searchWords = searchTerm ? searchTerm.split(/\s+/).filter(word => word.length > 0) : [];
+
+            // Логика фильтрации по дню:
+            // - Если день выбран в фильтре - используем выбранный день
+            // - Если день не выбран и есть поиск - ищем по всем дням
+            // - Если день не выбран и нет поиска - используем текущий день (по умолчанию)
+            let dayToFilter = null;
+            if (dayFilter) {
+                dayToFilter = dayFilter; // Используем выбранный день
+            } else if (searchWords.length === 0) {
+                dayToFilter = dateInfo.dayName; // По умолчанию - текущий день
+            }
+            // Если dayToFilter = null, то ищем по всем дням
+
+            filteredSchedule = allSchedule.filter(lesson => {
+                const matchesDay = !dayToFilter || lesson.day === dayToFilter;
+                const matchesWeek = lesson.week === currentWeek;
+                
+                // Поиск по нескольким словам - ищем в названии предмета, преподавателе и описании
+                let matchesSearch = true;
+                if (searchWords.length > 0) {
+                    const searchText = `${lesson.subject} ${lesson.instructor} ${lesson.fullInfo || ''}`;
+                    matchesSearch = matchesMultiWordSearch(searchText, searchWords);
+                }
+                
+                const matchesCourse = !courseFilter || lesson.course.toString() === courseFilter;
+                const matchesGroup = !groupFilter || lesson.group === groupFilter;
+
+                return matchesDay && matchesWeek && matchesSearch && matchesCourse && matchesGroup;
+            });
+
+            // Применяем сортировку
+            applySorting();
+
+            // Сохраняем результаты в cookies
+            saveResultsToCookies();
+
+            displaySchedule();
+        }
+
+        // Применение сортировки
+        function applySorting() {
+            const sortType = document.getElementById('sortSelect').value;
+            
+            filteredSchedule.sort((a, b) => {
+                switch(sortType) {
+                    case 'subject':
+                        return a.subject.localeCompare(b.subject, 'ru');
+                    case 'time':
+                        // Сортируем по времени начала (берем первое время из строки)
+                        const timeA = a.time.split(' - ')[0];
+                        const timeB = b.time.split(' - ')[0];
+                        return timeA.localeCompare(timeB);
+                    case 'classroom':
+                        return a.classroom.localeCompare(b.classroom, 'ru');
+                    case 'instructor':
+                        return a.instructor.localeCompare(b.instructor, 'ru');
+                    case 'day':
+                        const dayOrder = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+                        return dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day);
+                    case 'lessonNumber':
+                    default:
+                        return a.lessonNumber - b.lessonNumber;
+                }
+            });
+        }
+
+        // Отображение расписания
+        function displaySchedule() {
+            const scheduleList = document.getElementById('scheduleList');
+
+            if (filteredSchedule.length === 0) {
+                scheduleList.innerHTML = '<div class="no-lessons">Занятий не найдено</div>';
+                isFromCookie = false; // Сбрасываем флаг, если результатов нет
+                return;
+            }
+
+            scheduleList.innerHTML = filteredSchedule.map(lesson => `
+                <div class="lesson-item ${isFromCookie ? 'from-cookie' : ''}" data-id="${lesson.id}">
+                    <div class="lesson-header">
+                        <div class="lesson-day">${lesson.day} ${getCurrentDateInfo().date}</div>
+                        <div class="lesson-time">${lesson.lessonNumber} пара (${lesson.time})</div>
+                        <div class="lesson-info">${lesson.subject} ${lesson.instructor}</div>
+                        <div class="lesson-classroom">${lesson.classroom}</div>
+                    </div>
+                    ${lesson.fullInfo ? `
+                        <div class="lesson-details" id="details-${lesson.id}">
+                            <div class="lesson-details-content">
+                                <div class="detail-row">
+                                    <span class="detail-label">Предмет:</span>
+                                    <span class="detail-value">${lesson.subject}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Преподаватель:</span>
+                                    <span class="detail-value">${lesson.instructor}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Аудитория:</span>
+                                    <span class="detail-value">${lesson.classroom}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Время:</span>
+                                    <span class="detail-value">${lesson.time}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Курс:</span>
+                                    <span class="detail-value">${lesson.course}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Группа:</span>
+                                    <span class="detail-value">${lesson.group}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Описание:</span>
+                                    <span class="detail-value">${lesson.fullInfo || 'Нет описания'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            // Добавляем обработчики кликов для аккордеона
+            document.querySelectorAll('.lesson-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    const lessonId = item.getAttribute('data-id');
+                    const details = document.getElementById(`details-${lessonId}`);
+                    
+                    if (details) {
+                        // Закрываем все остальные аккордеоны
+                        document.querySelectorAll('.lesson-details').forEach(d => {
+                            if (d !== details) {
+                                d.classList.remove('active');
+                            }
+                        });
+                        
+                        // Переключаем текущий
+                        details.classList.toggle('active');
+                    }
+                });
+            });
+        }
+
+        // Обработчики событий
+        document.getElementById('searchInput').addEventListener('input', () => {
+            applyFilters();
+            saveFiltersToCookies();
+            highlightChangedFields();
+        });
+
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            applyFilters();
+            saveFiltersToCookies();
+        });
+
+        document.getElementById('courseFilter').addEventListener('change', () => {
+            applyFilters();
+            saveFiltersToCookies();
+            highlightChangedFields();
+        });
+
+        document.getElementById('groupFilter').addEventListener('change', () => {
+            applyFilters();
+            saveFiltersToCookies();
+            highlightChangedFields();
+        });
+
+        document.getElementById('dayFilter').addEventListener('change', () => {
+            applyFilters();
+            saveFiltersToCookies();
+            highlightChangedFields();
+        });
+
+        document.getElementById('sortSelect').addEventListener('change', () => {
+            applySorting();
+            saveFiltersToCookies();
+            displaySchedule();
+        });
+
+        // Загрузка при старте
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSchedule();
+        });
+    </script>
+</body>
+</html>
+

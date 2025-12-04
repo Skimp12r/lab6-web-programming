@@ -1,0 +1,35 @@
+{
+  "bells": [
+    {
+      "lessonNumber": 1,
+      "startTime": "8:00",
+      "endTime": "9:30"
+    },
+    {
+      "lessonNumber": 2,
+      "startTime": "9:50",
+      "endTime": "11:20"
+    },
+    {
+      "lessonNumber": 3,
+      "startTime": "11:30",
+      "endTime": "13:00"
+    },
+    {
+      "lessonNumber": 4,
+      "startTime": "13:10",
+      "endTime": "14:40"
+    },
+    {
+      "lessonNumber": 5,
+      "startTime": "15:00",
+      "endTime": "16:30"
+    },
+    {
+      "lessonNumber": 6,
+      "startTime": "16:40",
+      "endTime": "18:10"
+    }
+  ]
+}
+

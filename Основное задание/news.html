@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новости - Лабораторная работа №6</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #8b6f47 0%, #6d5637 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #f5f0e8;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #8b6f47;
+            margin-bottom: 30px;
+            font-size: 36px;
+            font-weight: 600;
+        }
+
+        .search-container {
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #8b6f47;
+        }
+
+        .news-container {
+            margin-bottom: 30px;
+        }
+
+        .news-item {
+            background: white;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .news-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .news-title {
+            background: #8b6f47;
+            color: white;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .news-content {
+            padding: 20px;
+        }
+
+        .news-text {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .more-info {
+            text-align: right;
+        }
+
+        .more-info-link {
+            color: #8b6f47;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .more-info-link:hover {
+            color: #6d5637;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin-top: 30px;
+        }
+
+        .pagination button {
+            padding: 10px 15px;
+            background: #f5f0e8;
+            color: #8b6f47;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            min-width: 40px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #e8ddd0;
+            border-color: #8b6f47;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #8b6f47;
+            color: white;
+            border-color: #8b6f47;
+            font-weight: 600;
+        }
+
+        .pagination .separator {
+            width: 1px;
+            height: 20px;
+            background: #ddd;
+            margin: 0 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #8b6f47;
+            font-size: 16px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        .error {
+            padding: 20px;
+            background: #fee;
+            color: #c33;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-title {
+            color: #8b6f47;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-right: 30px;
+        }
+
+        .modal-text {
+            color: #666;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #8b6f47;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>NEWS</h1>
+
+        <div class="search-container">
+            <input type="text" 
+                   id="searchInput" 
+                   class="search-input" 
+                   placeholder="Поиск по новостям..."
+                   autocomplete="off">
+        </div>
+
+        <div id="errorContainer"></div>
+
+        <div class="news-container" id="newsContainer">
+            <div class="loading"><span class="spinner"></span>Загрузка новостей...</div>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <div id="modalContent">
+                <div class="loading"><span class="spinner"></span>Загрузка...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const newsContainer = document.getElementById('newsContainer');
+        const pagination = document.getElementById('pagination');
+        const searchInput = document.getElementById('searchInput');
+        const errorContainer = document.getElementById('errorContainer');
+        const modal = document.getElementById('modal');
+        const modalClose = document.getElementById('modalClose');
+        const modalContent = document.getElementById('modalContent');
+
+        let allNews = [];
+        let filteredNews = [];
+        let currentPage = 1;
+        const newsPerPage = 5;
+        let currentSearch = '';
+
+        // Загрузка новостей при загрузке страницы
+        window.addEventListener('DOMContentLoaded', () => {
+            loadNews();
+        });
+
+        // Функция для загрузки новостей
+        function loadNews() {
+            errorContainer.innerHTML = '';
+            newsContainer.innerHTML = '<div class="loading"><span class="spinner"></span>Загрузка новостей...</div>';
+
+            const formData = new FormData();
+            formData.append('type', 'news');
+
+            fetch('ajax.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Ошибка сети');
+                }
+                return response.json();
+            })
+            .then(data => {
+                allNews = data;
+                currentSearch = '';
+                searchInput.value = '';
+                filterNews();
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+                errorContainer.innerHTML = '<div class="error">Ошибка при загрузке новостей. Проверьте, что сервер запущен и файл ajax.php доступен.</div>';
+                newsContainer.innerHTML = '<div class="no-results">Не удалось загрузить новости</div>';
+            });
+        }
+
+        // Функция для фильтрации новостей
+        function filterNews() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            currentSearch = searchTerm;
+
+            if (searchTerm === '') {
+                filteredNews = allNews;
+            } else {
+                filteredNews = allNews.filter(news => 
+                    news.title.toLowerCase().includes(searchTerm) ||
+                    news.short.toLowerCase().includes(searchTerm) ||
+                    news.full.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            currentPage = 1;
+            displayNews();
+            displayPagination();
+        }
+
+        // Функция для отображения новостей
+        function displayNews() {
+            if (filteredNews.length === 0) {
+                newsContainer.innerHTML = '<div class="no-results">Новости не найдены</div>';
+                pagination.innerHTML = '';
+                return;
+            }
+
+            const startIndex = (currentPage - 1) * newsPerPage;
+            const endIndex = startIndex + newsPerPage;
+            const newsToShow = filteredNews.slice(startIndex, endIndex);
+
+            newsContainer.innerHTML = '';
+
+            newsToShow.forEach(news => {
+                const newsItem = document.createElement('div');
+                newsItem.className = 'news-item';
+                newsItem.innerHTML = `
+                    <div class="news-title">${news.title}</div>
+                    <div class="news-content">
+                        <div class="news-text">${news.short}</div>
+                        <div class="more-info">
+                            <span class="more-info-link" data-id="${news.id}">More info</span>
+                        </div>
+                    </div>
+                `;
+                newsContainer.appendChild(newsItem);
+            });
+
+            // Добавляем обработчики для кнопок "More info"
+            document.querySelectorAll('.more-info-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const newsId = parseInt(e.target.getAttribute('data-id'));
+                    openModal(newsId);
+                });
+            });
+        }
+
+        // Функция для отображения пагинации
+        function displayPagination() {
+            const totalPages = Math.ceil(filteredNews.length / newsPerPage);
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let paginationHTML = '';
+
+            // Кнопка "Предыдущая"
+            paginationHTML += `<button id="prevBtn" ${currentPage === 1 ? 'disabled' : ''}>Prew</button>`;
+
+            // Номера страниц
+            for (let i = 1; i <= totalPages; i++) {
+                if (i > 1) {
+                    paginationHTML += '<span class="separator"></span>';
+                }
+                paginationHTML += `<button class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+            }
+
+            // Кнопка "Следующая"
+            paginationHTML += `<button id="nextBtn" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>`;
+
+            pagination.innerHTML = paginationHTML;
+
+            // Обработчики для кнопок пагинации
+            document.getElementById('prevBtn')?.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    displayNews();
+                    displayPagination();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+
+            document.getElementById('nextBtn')?.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    displayNews();
+                    displayPagination();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+
+            document.querySelectorAll('.page-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentPage = parseInt(e.target.getAttribute('data-page'));
+                    displayNews();
+                    displayPagination();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        }
+
+        // Функция для открытия модального окна
+        function openModal(newsId) {
+            modal.classList.add('active');
+            modalContent.innerHTML = '<div class="loading"><span class="spinner"></span>Загрузка...</div>';
+
+            // Загружаем полный текст новости через AJAX
+            const formData = new FormData();
+            formData.append('type', 'news');
+
+            fetch('ajax.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                const news = data.find(n => n.id === newsId);
+                if (news) {
+                    modalContent.innerHTML = `
+                        <h2 class="modal-title">${news.title}</h2>
+                        <div class="modal-text">${news.full}</div>
+                    `;
+                } else {
+                    modalContent.innerHTML = '<div class="error">Новость не найдена</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+                modalContent.innerHTML = '<div class="error">Ошибка при загрузке новости</div>';
+            });
+        }
+
+        // Закрытие модального окна
+        modalClose.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+
+        // Закрытие по Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                modal.classList.remove('active');
+            }
+        });
+
+        // Поиск при вводе
+        let searchTimeout;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                filterNews();
+            }, 300);
+        });
+    </script>
+</body>
+</html>
+
+
